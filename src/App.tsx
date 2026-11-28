@@ -1,17 +1,84 @@
-import { HashRouter, NavLink, Navigate, Route, Routes } from 'react-router-dom'
-import { supabase, useSession } from './data/supabase'
+import { useState } from 'react'
+import {
+  HashRouter,
+  NavLink,
+  Route,
+  Routes,
+  Navigate,
+} from 'react-router-dom'
+import { useSession } from './data/supabase'
+import { supabase } from './data/supabase'
 import { todayISO } from './lib/format'
 import Dashboard from './screens/Dashboard'
 import DailyMenu from './screens/DailyMenu'
 import DailyReview from './screens/DailyReview'
 import BudgetPlanner from './screens/BudgetPlanner'
 import Ingredients from './screens/Ingredients'
-import Login from './screens/Login'
 import Purchases from './screens/Purchases'
 import Recipes from './screens/Recipes'
 import Reports from './screens/Reports'
+import Login from './screens/Login'
+
+function NavItem({ to, children, isActive }: { to: string; children: React.ReactNode; isActive?: boolean }) {
+  return (
+    <NavLink
+      to={to}
+      className={`
+        block py-2 px-4 rounded-md text-sm font-medium transition-colors data-[state=active]:bg-primary data-[state=active]:text-white
+        ${isActive ? 'text-primary' : 'text-gray-600 hover:text-primary'}
+      `}
+    >
+      {children}
+    </NavLink>
+  )
+}
+
+function SidebarNav({ isOpen, onToggle }: { isOpen: boolean; onToggle: () => void }) {
+  return (
+    <nav className="fixed inset-0 z-50 bg-white shadow-lg transform transition-transform duration-300 ease-out md:translate-x-0 md:hidden" style={{ transform: isOpen ? 'translateX(0)' : 'translateX(-100%)' }}>
+      <div className="flex items-center justify-between p-4">
+        <h2 className="text-xl font-bold">Noon Meals</h2>
+        <button
+          type="button"
+          className="p-2 rounded-md hover:bg-gray-100"
+          onClick={onToggle}
+          aria-label="Close menu"
+        >
+          ✕
+        </button>
+      </div>
+      <ul className="flex flex-col py-4 space-y-2 px-2">
+        <li>
+          <NavItem to="/" isActive>
+            Dashboard
+          </NavItem>
+        </li>
+        <li>
+          <NavItem to="/ingredients">Ingredients</NavItem>
+        </li>
+        <li>
+          <NavItem to="/purchases">Purchases</NavItem>
+        </li>
+        <li>
+          <NavItem to="/recipes">Recipes</NavItem>
+        </li>
+        <li>
+          <NavItem to="/daily">Daily menu</NavItem>
+        </li>
+        <li>
+          <NavItem to="/budget">Budget planner</NavItem>
+        </li>
+        <li>
+          <NavItem to="/reports">Reports</NavItem>
+        </li>
+      </ul>
+    </nav>
+  )
+}
 
 function Shell({ children }: { children: React.ReactNode }) {
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
+
   return (
     <div className="app">
       <header className="app-header">
@@ -26,6 +93,21 @@ function Shell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
 
+          <button
+            type="button"
+            className="md:hidden flex items-center justify-center p-2"
+            onClick={() => setIsMenuOpen((v) => !v)}
+            aria-label="Open menu"
+          >
+            <svg
+              className="w-6 h-6"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+            >
+              <path d="M3 12l2-2m2-2l2 2m2-2l2 2M19 15l-2-2m2-2l-2 2m2-2l-2 2" />
+            </svg>
+          </button>
+
           <nav className="app-nav" aria-label="Main">
             <NavLink to="/" end>
               Dashboard
@@ -34,7 +116,7 @@ function Shell({ children }: { children: React.ReactNode }) {
             <NavLink to="/purchases">Purchases</NavLink>
             <NavLink to="/recipes">Recipes</NavLink>
             <NavLink to="/daily">Daily menu</NavLink>
-            <NavLink to={`/review/${todayISO()}`}>Today’s review</NavLink>
+            <NavLink to={`/review/${todayISO()}`}>Today's review</NavLink>
             <NavLink to="/budget">Budget planner</NavLink>
             <NavLink to="/reports">Reports</NavLink>
           </nav>
@@ -52,6 +134,8 @@ function Shell({ children }: { children: React.ReactNode }) {
       </header>
 
       <main className="app-main">{children}</main>
+
+      {isMenuOpen && <SidebarNav isOpen={isMenuOpen} onToggle={() => setIsMenuOpen(false)} />}
     </div>
   )
 }
