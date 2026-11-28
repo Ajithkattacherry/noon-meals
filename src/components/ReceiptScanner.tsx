@@ -395,7 +395,7 @@ export default function ReceiptScanner({
         </div>
       )}
 
-      <div className="form-grid" style={{ marginBottom: parsed || showHistory ? 16 : 0 }}>
+      <div className="form-grid" style={{ marginBottom: parsed || showHistory ? 16 : 0, gap: '12px' }}>
         <div>
           <label htmlFor="receipt-file">Receipt image or PDF</label>
           <input
@@ -432,7 +432,7 @@ export default function ReceiptScanner({
             </p>
           )}
 
-          <div className="form-grid">
+          <div className="form-grid" style={{ gap: '12px' }}>
             <div>
               <label htmlFor="receipt-supplier">Supplier / Store</label>
               <input
@@ -632,8 +632,8 @@ export default function ReceiptScanner({
       )}
 
       {showHistory && (
-        <div style={{ borderTop: '1px solid var(--line)', paddingTop: 14 }}>
-          <div className="card-header" style={{ marginBottom: 10 }}>
+        <div style={{ borderTop: '1px solid var(--line)', paddingTop: 14, maxWidth: '100%' }}>
+          <div className="card-header" style={{ marginBottom: 10, padding: '0 16px' }}>
             <h3>Receipt upload history</h3>
             <span className="muted small">
               Deleting an upload removes the file and all linked purchases or fixed bills.
@@ -643,7 +643,7 @@ export default function ReceiptScanner({
           {uploads.length === 0 ? (
             <p className="muted">No receipts uploaded yet.</p>
           ) : (
-            <div className="table-wrap">
+            <div className="table-wrap" style={{ width: '100%', overflowX: 'auto' }}>
               <table>
                 <thead>
                   <tr>
@@ -708,7 +708,7 @@ export default function ReceiptScanner({
                                       err instanceof Error
                                         ? err.message
                                         : 'Could not open receipt.',
-                                    ),
+                                      ),
                                   )
                               }}
                             >
