@@ -6,8 +6,7 @@ import {
   Routes,
   Navigate,
 } from 'react-router-dom'
-import { useSession } from './data/supabase'
-import { supabase } from './data/supabase'
+import { supabase, useSession } from './data/supabase'
 import { todayISO } from './lib/format'
 import Dashboard from './screens/Dashboard'
 import DailyMenu from './screens/DailyMenu'
@@ -19,65 +18,78 @@ import Recipes from './screens/Recipes'
 import Reports from './screens/Reports'
 import Login from './screens/Login'
 
-function NavItem({ to, children, isActive }: { to: string; children: React.ReactNode; isActive?: boolean }) {
-  return (
-    <NavLink
-      to={to}
-      className={`
-        block py-2 px-4 rounded-md text-sm font-medium transition-colors data-[state=active]:bg-primary data-[state=active]:text-white
-        ${isActive ? 'text-primary' : 'text-gray-600 hover:text-primary'}
-      `}
-    >
-      {children}
-    </NavLink>
-  )
-}
+function MobileMenu({
+  open,
+  onClose,
+}: {
+  open: boolean
+  onClose: () => void
+}) {
+  if (!open) return null
 
-function SidebarNav({ isOpen, onToggle }: { isOpen: boolean; onToggle: () => void }) {
   return (
-    <nav className="fixed inset-0 z-50 bg-white shadow-lg transform transition-transform duration-300 ease-out md:translate-x-0 md:hidden" style={{ transform: isOpen ? 'translateX(0)' : 'translateX(-100%)' }}>
-      <div className="flex items-center justify-between p-4">
-        <h2 className="text-xl font-bold">Noon Meals</h2>
+    <>
+      <div className="mobile-menu-backdrop" onClick={onClose} aria-hidden="true" />
+      <nav className="mobile-menu" aria-label="Mobile navigation">
+        <div className="mobile-menu-header">
+          <span className="brand-mark" aria-hidden="true">
+            NM
+          </span>
+          <strong>Noon Meals</strong>
+          <button
+            type="button"
+            className="mobile-menu-close"
+            onClick={onClose}
+            aria-label="Close menu"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div className="mobile-menu-links">
+          <NavLink to="/" end onClick={onClose}>
+            Dashboard
+          </NavLink>
+          <NavLink to="/ingredients" onClick={onClose}>
+            Ingredients
+          </NavLink>
+          <NavLink to="/purchases" onClick={onClose}>
+            Purchases
+          </NavLink>
+          <NavLink to="/recipes" onClick={onClose}>
+            Recipes
+          </NavLink>
+          <NavLink to="/daily" onClick={onClose}>
+            Daily menu
+          </NavLink>
+          <NavLink to={`/review/${todayISO()}`} onClick={onClose}>
+            Today’s review
+          </NavLink>
+          <NavLink to="/budget" onClick={onClose}>
+            Budget planner
+          </NavLink>
+          <NavLink to="/reports" onClick={onClose}>
+            Reports
+          </NavLink>
+        </div>
+
         <button
           type="button"
-          className="p-2 rounded-md hover:bg-gray-100"
-          onClick={onToggle}
-          aria-label="Close menu"
+          className="btn btn-ghost mobile-menu-signout"
+          onClick={() => {
+            onClose()
+            void supabase?.auth.signOut()
+          }}
         >
-          ✕
+          Sign out
         </button>
-      </div>
-      <ul className="flex flex-col py-4 space-y-2 px-2">
-        <li>
-          <NavItem to="/" isActive>
-            Dashboard
-          </NavItem>
-        </li>
-        <li>
-          <NavItem to="/ingredients">Ingredients</NavItem>
-        </li>
-        <li>
-          <NavItem to="/purchases">Purchases</NavItem>
-        </li>
-        <li>
-          <NavItem to="/recipes">Recipes</NavItem>
-        </li>
-        <li>
-          <NavItem to="/daily">Daily menu</NavItem>
-        </li>
-        <li>
-          <NavItem to="/budget">Budget planner</NavItem>
-        </li>
-        <li>
-          <NavItem to="/reports">Reports</NavItem>
-        </li>
-      </ul>
-    </nav>
+      </nav>
+    </>
   )
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
 
   return (
     <div className="app">
@@ -95,17 +107,14 @@ function Shell({ children }: { children: React.ReactNode }) {
 
           <button
             type="button"
-            className="md:hidden flex items-center justify-center p-2"
-            onClick={() => setIsMenuOpen((v) => !v)}
-            aria-label="Open menu"
+            className="menu-toggle"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((open) => !open)}
           >
-            <svg
-              className="w-6 h-6"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-            >
-              <path d="M3 12l2-2m2-2l2 2m2-2l2 2M19 15l-2-2m2-2l-2 2m2-2l-2 2" />
-            </svg>
+            <span className="menu-toggle-bar" />
+            <span className="menu-toggle-bar" />
+            <span className="menu-toggle-bar" />
           </button>
 
           <nav className="app-nav" aria-label="Main">
@@ -116,7 +125,7 @@ function Shell({ children }: { children: React.ReactNode }) {
             <NavLink to="/purchases">Purchases</NavLink>
             <NavLink to="/recipes">Recipes</NavLink>
             <NavLink to="/daily">Daily menu</NavLink>
-            <NavLink to={`/review/${todayISO()}`}>Today's review</NavLink>
+            <NavLink to={`/review/${todayISO()}`}>Today’s review</NavLink>
             <NavLink to="/budget">Budget planner</NavLink>
             <NavLink to="/reports">Reports</NavLink>
           </nav>
@@ -133,9 +142,9 @@ function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <main className="app-main">{children}</main>
+      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
 
-      {isMenuOpen && <SidebarNav isOpen={isMenuOpen} onToggle={() => setIsMenuOpen(false)} />}
+      <main className="app-main">{children}</main>
     </div>
   )
 }
